@@ -1650,7 +1650,7 @@ export function recommendationScore(evaluation: ModelEvaluation, quality: number
   return Math.round(quality + score * 0.25 + fit + precision - slow);
 }
 
-/** Mirrors `MemoryProfile` in @canirun/models. Kept local to avoid a package cycle. */
+/** Mirrors `MemoryProfile` in @vramlens/models. Kept local to avoid a package cycle. */
 export type MemoryProfile = "autoregressive" | "diffusion" | "decision";
 
 export interface ModelEvaluationOptions {

@@ -150,8 +150,7 @@ pnpm deploy:cf
 
 ---
 
-## 🙏 开源致谢
+## 📊 榜单数据来源
 
-- 开源模型目录与硬件兼容性评分核心算法衍生自 [midudev/canirun.ai](https://github.com/midudev/canirun.ai)（MIT License）
-- 液态玻璃交互控件来自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT License）
-- 跑分数据源自 [LMArena](https://lmarena.ai)、[Artificial Analysis](https://artificialanalysis.ai)、[SWE-bench](https://www.swebench.com)、[LiveBench](https://livebench.ai) 与 [VBench](https://huggingface.co/spaces/Vchitect/VBench_Leaderboard)
+- [LMArena](https://lmarena.ai) · [Artificial Analysis](https://artificialanalysis.ai) · [SWE-bench](https://www.swebench.com) · [LiveBench](https://livebench.ai) · [VBench](https://huggingface.co/spaces/Vchitect/VBench_Leaderboard)
+- 第三方开源组件许可声明见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)
