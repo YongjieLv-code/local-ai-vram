@@ -72,5 +72,10 @@ jobs:
           git push origin HEAD:main
 
       - name: Optional Cloudflare Pages Deploy Hook
-        if: steps.diff.outputs.changed == 'true' && secrets.CF_DEPLOY_HOOK_URL != ''
-        run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$CF_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$CF_DEPLOY_HOOK_URL"
+          fi
