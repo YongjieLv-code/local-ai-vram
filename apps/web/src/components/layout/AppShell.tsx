@@ -187,6 +187,36 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </div>
         </div>
+        <div className="mx-auto mt-6 flex max-w-5xl flex-col gap-3 px-5 text-xs text-[#86868b] sm:px-6">
+          <p className="leading-relaxed">
+            {lang === "zh" ? "数据来源：" : "Data sources: "}
+            {[
+              ["LMArena", "https://lmarena.ai/leaderboard"],
+              ["Artificial Analysis", "https://artificialanalysis.ai"],
+              ["SWE-bench Verified", "https://www.swebench.com"],
+              ["LiveBench", "https://livebench.ai"],
+              ["GPQA", "https://github.com/idavidrein/gpqa"],
+              ["VBench", "https://github.com/Vchitect/VBench"],
+              ["Hugging Face", "https://huggingface.co"],
+            ].map(([name, href], i) => (
+              <span key={name}>
+                {i > 0 ? " · " : ""}
+                <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-2 transition hover:text-[#1d1d1f] hover:underline dark:hover:text-white">
+                  {name}
+                </a>
+              </span>
+            ))}
+            {lang === "zh"
+              ? "。榜单为公开数据快照，以各来源官网为准。"
+              : ". Benchmark snapshots from public leaderboards—see sources for authoritative data."}
+          </p>
+          <p className="leading-relaxed">
+            {lang === "zh" ? "联系方式：" : "Contact: "}
+            <a href="mailto:yjl@muse.ai" className="underline-offset-2 transition hover:text-[#1d1d1f] hover:underline dark:hover:text-white">
+              yjl@muse.ai
+            </a>
+          </p>
+        </div>
       </footer>
 
       {/* Signature iOS 26 Floating Liquid Glass Dock */}
