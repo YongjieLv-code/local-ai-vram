@@ -22,24 +22,15 @@ function AgentMark() {
   return (
     <svg viewBox="0 0 32 32" className="h-[26px] w-[26px] shrink-0" aria-hidden="true">
       <defs>
-        <linearGradient id="tri-gpt-ring" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="52%" stopColor="#0ea5e9" />
-          <stop offset="100%" stopColor="#6366f1" />
-        </linearGradient>
-        <linearGradient id="tri-claude-rays" x1="9" y1="9" x2="23" y2="23" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f59e0b" />
-          <stop offset="100%" stopColor="#d97757" />
-        </linearGradient>
-        <linearGradient id="tri-gemini-star" x1="16" y1="7" x2="16" y2="25" gradientUnits="userSpaceOnUse">
+        <linearGradient id="tri-unified" x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="55%" stopColor="#0071e3" />
+          <stop offset="52%" stopColor="#0071e3" />
           <stop offset="100%" stopColor="#6366f1" />
         </linearGradient>
       </defs>
 
-      {/* GPT-inspired 6-fold interlocking blossom ring (cleanly clears inner star) */}
-      <g fill="none" stroke="url(#tri-gpt-ring)" strokeWidth="1.75" strokeLinecap="round" opacity="0.9">
+      {/* GPT-inspired 6-fold interlocking blossom ring */}
+      <g fill="none" stroke="url(#tri-unified)" strokeWidth="1.75" strokeLinecap="round" opacity="0.72">
         <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" />
         <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(60 16 16)" />
         <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(120 16 16)" />
@@ -48,8 +39,8 @@ function AgentMark() {
         <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(300 16 16)" />
       </g>
 
-      {/* Claude-inspired warm diagonal sunburst rays */}
-      <g stroke="url(#tri-claude-rays)" strokeWidth="2" strokeLinecap="round">
+      {/* Claude-inspired diagonal sunburst rays */}
+      <g stroke="url(#tri-unified)" strokeWidth="2" strokeLinecap="round" opacity="0.86">
         <line x1="18.7" y1="13.3" x2="21.2" y2="10.8" />
         <line x1="13.3" y1="13.3" x2="10.8" y2="10.8" />
         <line x1="13.3" y1="18.7" x2="10.8" y2="21.2" />
@@ -59,7 +50,7 @@ function AgentMark() {
       {/* Gemini-inspired 4-point astroid star */}
       <path
         d="M 16 7.8 C 16 12.9 19.1 16 24.2 16 C 19.1 16 16 19.1 16 24.2 C 16 19.1 12.9 16 7.8 16 C 12.9 16 16 12.9 16 7.8 Z"
-        fill="url(#tri-gemini-star)"
+        fill="url(#tri-unified)"
       />
     </svg>
   );
