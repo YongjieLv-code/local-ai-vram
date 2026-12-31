@@ -8,6 +8,7 @@ import {
   models,
   type AIModel,
 } from "@vramlens/models";
+import snapshotRaw from "@vramlens/models/leaderboards-snapshot.json";
 import {
   evaluateModelComplete,
   type Grade,
@@ -56,36 +57,30 @@ export interface RecentLeaderboardChange {
   sourceUrl: string;
 }
 
-export const RECENT_LEADERBOARD_CHANGES: RecentLeaderboardChange[] = [
-  {
-    site: "LMArena (Chatbot Arena)",
-    date: "2026-12",
-    headline: "开源梯队站稳 1480+ Elo",
-    detail: "DeepSeek V4 Pro 与 Qwen 3.8 系列紧追 GPT-6.3 Astra / Gemini 4 / Claude Opus 5.6 组成的 1500+ 闭源梯队。",
-    sourceUrl: "https://lmarena.ai",
-  },
-  {
-    site: "Artificial Analysis v5",
-    date: INTELLIGENCE_INDEX_RETRIEVED_AT,
-    headline: "Kimi K3.1 Pro 领跑 v5.1.1 开源榜",
-    detail: "Kimi K3.1 Pro (43.2) 与 DeepSeek V4.1 Flash (39.6)、GLM-5.4 (37.2) 位列当前开源权重智力指数前三。",
-    sourceUrl: INTELLIGENCE_INDEX_SOURCE_URL,
-  },
-  {
-    site: "SWE-bench Verified",
-    date: "2026-12",
-    headline: "开源编程 Agent 逼近 96% 饱和线",
-    detail: "在 Agent 框架加持下，DeepSeek V4 Pro (96.4%)、GLM-5.3 (95.4%) 已与 Claude Opus 5 / GPT-5.6 持平。",
-    sourceUrl: "https://www.swebench.com",
-  },
-  {
-    site: "LiveBench 2.0",
-    date: "2026-12",
-    headline: "推理分项开源追平闭源榜首",
-    detail: "LiveBench 2.0 防污染推理集上，Qwen4 Max 取得 92.2% 与 Claude Opus 5.5 并列第一，Mistral 5 Flash 达 91.6%。",
-    sourceUrl: "https://livebench.ai",
-  },
-];
+interface SnapshotBoard {
+  updatedAt: string;
+  footnote: string;
+  minAxis: number;
+  maxAxis: number;
+  closedReference?: LeaderboardEntry[];
+  entries: LeaderboardEntry[];
+}
+
+interface LeaderboardSnapshot {
+  generatedAt: string;
+  recentChanges: RecentLeaderboardChange[];
+  boards: {
+    lmarena: SnapshotBoard;
+    "aa-intelligence": SnapshotBoard;
+    swebench: SnapshotBoard;
+    livebench: SnapshotBoard;
+  };
+}
+
+const snapshot = snapshotRaw as LeaderboardSnapshot;
+
+export const SNAPSHOT_GENERATED_AT: string = snapshot.generatedAt;
+export const RECENT_LEADERBOARD_CHANGES: RecentLeaderboardChange[] = snapshot.recentChanges;
 
 const MODEL_MAP = new Map<string, AIModel>(models.map((m) => [m.id, m]));
 
@@ -108,21 +103,13 @@ function enrichEntry(entry: LeaderboardEntry, hardware: HardwareInfo): Leaderboa
 }
 
 export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[] {
-  // 1. LMArena (Chatbot Arena) Text Elo
-  const lmArenaEntries: LeaderboardEntry[] = [
-    { name: "GPT-6.3 Astra (Max)", vendor: "OpenAI", score: 1532, openWeight: false },
-    { name: "Gemini 4 Carbon", vendor: "Google", score: 1520, openWeight: false },
-    { name: "Claude Opus 5.6", vendor: "Anthropic", score: 1512, openWeight: false },
-    { name: "Claude Fable 5.2", vendor: "Anthropic", score: 1504, openWeight: false },
-    { name: "DeepSeek V4 Pro", vendor: "DeepSeek", score: 1486, openWeight: true, modelId: "deepseek-v4-pro" },
-    { name: "Qwen3.8 2.4T", vendor: "Alibaba", score: 1478, openWeight: true, modelId: "qwen3.8-2.4t-a95b" },
-    { name: "Kimi K3.1 Pro", vendor: "Moonshot", score: 1462, openWeight: true, modelId: "kimi-k3.1-pro" },
-    { name: "GLM-5.4", vendor: "Z.ai", score: 1454, openWeight: true, modelId: "glm-5.4" },
-    { name: "DeepSeek R1", vendor: "DeepSeek", score: 1438, openWeight: true, modelId: "deepseek-r1" },
-    { name: "Gemma 4 31B", vendor: "Google", score: 1396, openWeight: true, modelId: "gemma4-31b-it" },
-  ];
+  const lmBoard = snapshot.boards.lmarena;
+  const aaBoard = snapshot.boards["aa-intelligence"];
+  const sweBoard = snapshot.boards.swebench;
+  const lbBoard = snapshot.boards.livebench;
 
-  // 2. Artificial Analysis Intelligence Index v5 (Closed frontier reference + EXACT local open-weights snapshot)
+  // Artificial Analysis Intelligence Index v5:
+  // If updater pulled live API entries into aaBoard.entries, use them; otherwise merge local open-weights snapshot + closed reference.
   const aaV5Open: LeaderboardEntry[] = models
     .map((m) => {
       const idx = getIntelligenceIndex(m.id);
@@ -141,41 +128,12 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
 
-  const aaV5Entries: LeaderboardEntry[] = [
-    { name: "Claude Opus 5.6 (Max)", vendor: "Anthropic", score: 65.2, openWeight: false, note: "闭源参照" },
-    { name: "GPT-6.3 Astra (Max)", vendor: "OpenAI", score: 62.4, openWeight: false, note: "闭源参照" },
-    { name: "Gemini 4 Carbon", vendor: "Google", score: 60.1, openWeight: false, note: "闭源参照" },
-    ...aaV5Open,
-  ].sort((a, b) => b.score - a.score);
+  const aaEntries: LeaderboardEntry[] =
+    aaBoard.entries.length >= 5
+      ? aaBoard.entries
+      : [...(aaBoard.closedReference ?? []), ...aaV5Open].sort((a, b) => b.score - a.score);
 
-  // 3. SWE-bench Verified (Software Engineering Coding)
-  const sweEntries: LeaderboardEntry[] = [
-    { name: "Claude Opus 5", vendor: "Anthropic", score: 96.5, openWeight: false },
-    { name: "DeepSeek V4 Pro", vendor: "DeepSeek", score: 96.4, openWeight: true, modelId: "deepseek-v4-pro" },
-    { name: "GPT-5.6 Sol", vendor: "OpenAI", score: 96.2, openWeight: false },
-    { name: "GLM-5.3", vendor: "Z.ai", score: 95.4, openWeight: true, modelId: "glm-5.3" },
-    { name: "Claude Fable 5", vendor: "Anthropic", score: 95.2, openWeight: false },
-    { name: "Kimi K3", vendor: "Moonshot", score: 93.4, openWeight: true, modelId: "kimi-k3" },
-    { name: "Qwen3.8 27B", vendor: "Alibaba", score: 85.8, openWeight: true, modelId: "qwen3.8-27b" },
-    { name: "Gemini 3.7 Pro", vendor: "Google", score: 80.6, openWeight: false },
-    { name: "MiniMax M3", vendor: "MiniMax", score: 80.5, openWeight: true, modelId: "minimax-m3" },
-    { name: "Kimi K2.6", vendor: "Moonshot", score: 80.2, openWeight: true, modelId: "kimi-k2.6" },
-  ];
-
-  // 4. LiveBench 2.0 (Contamination-free Reasoning & Overall)
-  const liveBenchEntries: LeaderboardEntry[] = [
-    { name: "Qwen4 Max", vendor: "Alibaba", score: 92.2, openWeight: true, modelId: "qwen4-35b-a3b", note: "推理分项" },
-    { name: "Claude Opus 5.5", vendor: "Anthropic", score: 92.2, openWeight: false, note: "推理分项" },
-    { name: "Claude Opus 5.6", vendor: "Anthropic", score: 92.1, openWeight: false, note: "综合 87.4" },
-    { name: "Mistral 5 Flash", vendor: "Mistral AI", score: 91.6, openWeight: true, modelId: "mistral-5-flash-preview", note: "推理分项" },
-    { name: "Claude Sonnet 5.5", vendor: "Anthropic", score: 91.6, openWeight: false, note: "推理分项" },
-    { name: "Gemini 4 Carbon", vendor: "Google", score: 90.6, openWeight: false, note: "推理分项" },
-    { name: "GPT-6.2 Sol", vendor: "OpenAI", score: 90.6, openWeight: false, note: "推理分项" },
-    { name: "Gemini 4 Neon", vendor: "Google", score: 85.7, openWeight: false, note: "综合总分" },
-    { name: "GPT-6.3 Astra", vendor: "OpenAI", score: 85.0, openWeight: false, note: "编程 88.6%" },
-  ];
-
-  // 5. GPQA Diamond (Exact local snapshot from aa-benchmarks.json)
+  // GPQA Diamond (local snapshot from aa-benchmarks.json)
   const gpqaEntries: LeaderboardEntry[] = Object.entries(AA_BENCHMARKS.models)
     .filter(([, v]) => v.modality === "text")
     .sort(([, a], [, b]) => b.score - a.score)
@@ -192,7 +150,7 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
       };
     });
 
-  // 6. AA Image Arena T2I Elo (Exact local snapshot)
+  // AA Image Arena T2I Elo
   const imageEntries: LeaderboardEntry[] = Object.entries(AA_BENCHMARKS.models)
     .filter(([, v]) => v.modality === "image")
     .sort(([, a], [, b]) => b.score - a.score)
@@ -208,7 +166,7 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
       };
     });
 
-  // 7. VBench Video Generation (Exact local snapshot)
+  // VBench Video Generation
   const videoEntries: LeaderboardEntry[] = Object.entries(AA_BENCHMARKS.models)
     .filter(([, v]) => v.modality === "video")
     .sort(([, a], [, b]) => b.score - a.score)
@@ -224,7 +182,7 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
       };
     });
 
-  // 8. Jev Decision Index (Exact local snapshot)
+  // Jev Decision Index
   const decisionEntries: LeaderboardEntry[] = Object.entries(AA_BENCHMARKS.models)
     .filter(([, v]) => v.modality === "decision")
     .sort(([, a], [, b]) => b.score - a.score)
@@ -249,24 +207,24 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
       category: "overall",
       unit: "Elo",
       sourceUrl: "https://lmarena.ai",
-      updatedAt: "2026-12",
-      footnote: "由全球用户双盲投票统计的对话偏好 Elo 积分；蓝条为开源权重模型。",
-      minAxis: 1320,
-      maxAxis: 1550,
-      entries: lmArenaEntries,
+      updatedAt: lmBoard.updatedAt,
+      footnote: lmBoard.footnote,
+      minAxis: lmBoard.minAxis,
+      maxAxis: lmBoard.maxAxis,
+      entries: lmBoard.entries,
     },
     {
       id: "aa-intelligence",
       siteName: "Artificial Analysis",
-      metricName: "Intelligence Index v5 综合智力指数",
+      metricName: "Intelligence Index 综合智力指数",
       category: "overall",
       unit: "分",
       sourceUrl: INTELLIGENCE_INDEX_SOURCE_URL,
-      updatedAt: INTELLIGENCE_INDEX_RETRIEVED_AT,
-      footnote: "开源条目直接读取官方 v5.1.1 / v5.0.2 实测快照，顶部附闭源旗舰参照线。",
-      minAxis: 0,
-      maxAxis: 70,
-      entries: aaV5Entries,
+      updatedAt: aaBoard.updatedAt || INTELLIGENCE_INDEX_RETRIEVED_AT,
+      footnote: aaBoard.footnote,
+      minAxis: aaBoard.minAxis,
+      maxAxis: aaBoard.maxAxis,
+      entries: aaEntries,
     },
     {
       id: "swebench",
@@ -275,24 +233,24 @@ export function buildSiteLeaderboards(hardware: HardwareInfo): SiteLeaderboard[]
       category: "coding",
       unit: "%",
       sourceUrl: "https://www.swebench.com",
-      updatedAt: "2026-12",
-      footnote: "衡量模型结合编程 Agent 框架解决真实代码仓 Issue 的通过率（含 vals.ai / 官方记录）。",
-      minAxis: 70,
-      maxAxis: 100,
-      entries: sweEntries,
+      updatedAt: sweBoard.updatedAt,
+      footnote: sweBoard.footnote,
+      minAxis: sweBoard.minAxis,
+      maxAxis: sweBoard.maxAxis,
+      entries: sweBoard.entries,
     },
     {
       id: "livebench",
-      siteName: "LiveBench 2.0",
-      metricName: "防污染实时动态评测（推理 / 综合）",
+      siteName: "LiveBench",
+      metricName: "防污染动态综合评测均分",
       category: "reasoning",
       unit: "%",
       sourceUrl: "https://livebench.ai",
-      updatedAt: "2026-12",
-      footnote: "每月定期刷新题库以彻底消除训练数据污染，客观评估逻辑推理与编程实力。",
-      minAxis: 75,
-      maxAxis: 96,
-      entries: liveBenchEntries,
+      updatedAt: lbBoard.updatedAt,
+      footnote: lbBoard.footnote,
+      minAxis: lbBoard.minAxis,
+      maxAxis: lbBoard.maxAxis,
+      entries: lbBoard.entries,
     },
     {
       id: "gpqa",

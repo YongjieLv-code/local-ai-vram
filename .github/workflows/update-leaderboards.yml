@@ -1,0 +1,76 @@
+name: Auto Update Leaderboard Snapshots
+
+on:
+  schedule:
+    # 每天北京时间 10:00（UTC 02:00）自动检查并更新榜单快照
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_hf_stats:
+        description: "同时刷新 HuggingFace 模型下载量与点赞数"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch latest leaderboard snapshots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ "${{ github.event.inputs.refresh_hf_stats }}" = "true" ]; then
+            node scripts/update-leaderboards.mjs --hf
+          else
+            node scripts/update-leaderboards.mjs
+          fi
+
+      - name: Check for snapshot changes
+        id: diff
+        run: |
+          if git diff --quiet packages/models/src/leaderboards-snapshot.json packages/models/src/hf-stats.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify typecheck and static export build before committing
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          pnpm typecheck
+          pnpm build
+
+      - name: Commit and push updated snapshots (triggers Cloudflare Pages auto-deploy)
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/models/src/leaderboards-snapshot.json packages/models/src/hf-stats.json
+          git commit -m "chore(data): auto-update leaderboard snapshots ($(date -u +'%Y-%m-%d'))"
+          git push origin HEAD:main
+
+      - name: Optional Cloudflare Pages Deploy Hook
+        if: steps.diff.outputs.changed == 'true' && secrets.CF_DEPLOY_HOOK_URL != ''
+        run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"

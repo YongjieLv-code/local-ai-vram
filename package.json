@@ -11,6 +11,9 @@
     "dev": "pnpm --filter @vramlens/web dev",
     "build": "pnpm --filter @vramlens/web build",
     "typecheck": "pnpm --filter @vramlens/web typecheck",
-    "lint": "pnpm --filter @vramlens/web lint"
+    "lint": "pnpm --filter @vramlens/web lint",
+    "update:leaderboards": "node scripts/update-leaderboards.mjs",
+    "update:leaderboards:hf": "node scripts/update-leaderboards.mjs --hf",
+    "deploy:cf": "pnpm build && npx wrangler deploy"
   }
 }

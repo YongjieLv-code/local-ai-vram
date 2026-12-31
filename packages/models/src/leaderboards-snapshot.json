@@ -1,0 +1,361 @@
+{
+  "generatedAt": "2026-12-31",
+  "recentChanges": [
+    {
+      "site": "SWE-bench Verified",
+      "date": "2026-09-01",
+      "headline": "Claude 4.5 Opus 领跑 (79.2%)",
+      "detail": "开源代表 MiniMax M2.5 达 75.8%，已自动同步官方仓库最新验证记录。",
+      "sourceUrl": "https://www.swebench.com"
+    },
+    {
+      "site": "LiveBench",
+      "date": "2026-06-25",
+      "headline": "GPT 5.5 Xhigh 综合 79.9%",
+      "detail": "最新防污染题库中，开源权重 GLM 5.2 取得 73.2% 综合均分。",
+      "sourceUrl": "https://livebench.ai"
+    },
+    {
+      "site": "Artificial Analysis",
+      "date": "2026-12-26",
+      "headline": "Kimi K3.1 Pro / DeepSeek V4.1 领跑开源 v5",
+      "detail": "综合代码、数学与科学推理的 Intelligence Index，点击开源模型可直达显存测算。",
+      "sourceUrl": "https://artificialanalysis.ai/models/releases"
+    },
+    {
+      "site": "LMArena (Chatbot Arena)",
+      "date": "2026-12",
+      "headline": "GPT-6.3 Astra (Max) (1532 Elo)",
+      "detail": "开源梯队 DeepSeek V4 Pro 达 1486 Elo，紧追 1500+ 闭源旗舰梯队。",
+      "sourceUrl": "https://lmarena.ai"
+    }
+  ],
+  "boards": {
+    "lmarena": {
+      "updatedAt": "2026-12",
+      "footnote": "由全球用户双盲投票统计的对话偏好 Elo 积分；蓝条为开源权重模型。",
+      "minAxis": 1320,
+      "maxAxis": 1550,
+      "entries": [
+        {
+          "name": "GPT-6.3 Astra (Max)",
+          "vendor": "OpenAI",
+          "score": 1532,
+          "openWeight": false
+        },
+        {
+          "name": "Gemini 4 Carbon",
+          "vendor": "Google",
+          "score": 1520,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Opus 5.6",
+          "vendor": "Anthropic",
+          "score": 1512,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Fable 5.2",
+          "vendor": "Anthropic",
+          "score": 1504,
+          "openWeight": false
+        },
+        {
+          "name": "DeepSeek V4 Pro",
+          "vendor": "DeepSeek",
+          "score": 1486,
+          "openWeight": true,
+          "modelId": "deepseek-v4-pro"
+        },
+        {
+          "name": "Qwen3.8 2.4T",
+          "vendor": "Alibaba",
+          "score": 1478,
+          "openWeight": true,
+          "modelId": "qwen3.8-2.4t-a95b"
+        },
+        {
+          "name": "Kimi K3.1 Pro",
+          "vendor": "Moonshot",
+          "score": 1462,
+          "openWeight": true,
+          "modelId": "kimi-k3.1-pro"
+        },
+        {
+          "name": "GLM-5.4",
+          "vendor": "Z.ai",
+          "score": 1454,
+          "openWeight": true,
+          "modelId": "glm-5.4"
+        },
+        {
+          "name": "DeepSeek R1",
+          "vendor": "DeepSeek",
+          "score": 1438,
+          "openWeight": true,
+          "modelId": "deepseek-r1"
+        },
+        {
+          "name": "Gemma 4 31B",
+          "vendor": "Google",
+          "score": 1396,
+          "openWeight": true,
+          "modelId": "gemma4-31b-it"
+        }
+      ]
+    },
+    "aa-intelligence": {
+      "updatedAt": "2026-12-26",
+      "footnote": "融合官方 v5.1.1 / v5.0.2 开源实测快照与闭源旗舰参照；配置 ARTIFICIAL_ANALYSIS_API_KEY 后自动全量同步。",
+      "minAxis": 0,
+      "maxAxis": 70,
+      "closedReference": [
+        {
+          "name": "Claude Opus 5.6 (Max)",
+          "vendor": "Anthropic",
+          "score": 65.2,
+          "openWeight": false,
+          "note": "闭源参照"
+        },
+        {
+          "name": "GPT-6.3 Astra (Max)",
+          "vendor": "OpenAI",
+          "score": 62.4,
+          "openWeight": false,
+          "note": "闭源参照"
+        },
+        {
+          "name": "Gemini 4 Carbon",
+          "vendor": "Google",
+          "score": 60.1,
+          "openWeight": false,
+          "note": "闭源参照"
+        }
+      ],
+      "entries": []
+    },
+    "swebench": {
+      "updatedAt": "2026-09-01",
+      "footnote": "自动同步 SWE-bench 官方仓库 Verified 榜单，按各模型最高通过率去重排名。",
+      "minAxis": 60,
+      "maxAxis": 85,
+      "entries": [
+        {
+          "name": "Claude 4.5 Opus",
+          "vendor": "Anthropic",
+          "score": 79.2,
+          "openWeight": false,
+          "note": "Sonar Foundation Agent"
+        },
+        {
+          "name": "Doubao-Seed-Code",
+          "vendor": "ByteDance",
+          "score": 78.8,
+          "openWeight": false,
+          "note": "TRAE"
+        },
+        {
+          "name": "Gemini 3 Pro Preview",
+          "vendor": "Google DeepMind",
+          "score": 77.4,
+          "openWeight": false,
+          "note": "live-SWE-agent"
+        },
+        {
+          "name": "Claude 4 Sonnet",
+          "vendor": "Anthropic",
+          "score": 76.8,
+          "openWeight": false,
+          "note": "EPAM AI/Run Developer Agent"
+        },
+        {
+          "name": "Gemini 3 Flash",
+          "vendor": "Google DeepMind",
+          "score": 75.8,
+          "openWeight": false,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "MiniMax M2.5",
+          "vendor": "Minimax",
+          "score": 75.8,
+          "openWeight": true,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "Claude 4.6 Opus",
+          "vendor": "Anthropic",
+          "score": 75.6,
+          "openWeight": false,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "Claude 4.5 Sonnet",
+          "vendor": "Anthropic",
+          "score": 74.8,
+          "openWeight": false,
+          "note": "Sonar Foundation Agent"
+        },
+        {
+          "name": "GPT-5",
+          "vendor": "OpenAI",
+          "score": 74.4,
+          "openWeight": false,
+          "note": "Prometheus-v1.2.1"
+        },
+        {
+          "name": "Claude 4 Opus",
+          "vendor": "Anthropic",
+          "score": 73.2,
+          "openWeight": false,
+          "note": "Tools"
+        },
+        {
+          "name": "GLM 5",
+          "vendor": "Z-AI",
+          "score": 72.8,
+          "openWeight": true,
+          "modelId": "glm-5",
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "GPT 5.2",
+          "vendor": "OpenAI",
+          "score": 72.8,
+          "openWeight": false,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "GPT 5.2 Codex",
+          "vendor": "OpenAI",
+          "score": 72.8,
+          "openWeight": false,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "Gemini 3.5 Flash",
+          "vendor": "Google DeepMind",
+          "score": 71.8,
+          "openWeight": false,
+          "note": "mini-SWE-agent"
+        },
+        {
+          "name": "Kimi K2",
+          "vendor": "Moonshot AI",
+          "score": 71.2,
+          "openWeight": true,
+          "note": "Lingxi v1.5"
+        }
+      ]
+    },
+    "livebench": {
+      "updatedAt": "2026-06-25",
+      "footnote": "自动解析 LiveBench 官方仓库最新题库（table_2026_06_25.csv），按 7 大类均值计算综合分。",
+      "minAxis": 60,
+      "maxAxis": 85,
+      "entries": [
+        {
+          "name": "GPT 5.5 Xhigh",
+          "vendor": "OpenAI",
+          "score": 79.9,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Fable 5 (Xhigh)",
+          "vendor": "Anthropic",
+          "score": 79.5,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Opus 4.8 (Xhigh)",
+          "vendor": "Anthropic",
+          "score": 78.9,
+          "openWeight": false
+        },
+        {
+          "name": "GPT 5.5 High",
+          "vendor": "OpenAI",
+          "score": 78.7,
+          "openWeight": false
+        },
+        {
+          "name": "GPT 5.4 Xhigh",
+          "vendor": "OpenAI",
+          "score": 78,
+          "openWeight": false
+        },
+        {
+          "name": "Gemini 3.1 Pro Preview High",
+          "vendor": "Google",
+          "score": 77.1,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Opus 4.7 (Xhigh)",
+          "vendor": "Anthropic",
+          "score": 76.5,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Sonnet 5 (Xhigh)",
+          "vendor": "Anthropic",
+          "score": 74.8,
+          "openWeight": false
+        },
+        {
+          "name": "Gemini 3.5 Flash High",
+          "vendor": "Google",
+          "score": 74.6,
+          "openWeight": false
+        },
+        {
+          "name": "GPT 5.2 High",
+          "vendor": "OpenAI",
+          "score": 74.6,
+          "openWeight": false
+        },
+        {
+          "name": "Claude Opus 4.6 (Thinking) (High)",
+          "vendor": "Anthropic",
+          "score": 74.5,
+          "openWeight": false
+        },
+        {
+          "name": "GPT 5.2 Codex",
+          "vendor": "OpenAI",
+          "score": 74,
+          "openWeight": false
+        },
+        {
+          "name": "GLM 5.2",
+          "vendor": "Z.ai",
+          "score": 73.2,
+          "openWeight": true,
+          "modelId": "glm-5.2"
+        },
+        {
+          "name": "DeepSeek V4 Pro",
+          "vendor": "DeepSeek",
+          "score": 71.6,
+          "openWeight": true,
+          "modelId": "deepseek-v4-pro"
+        },
+        {
+          "name": "Kimi K2.6 (Thinking)",
+          "vendor": "Moonshot",
+          "score": 70.5,
+          "openWeight": true,
+          "modelId": "kimi-k2.6"
+        },
+        {
+          "name": "Kimi K2.7 Code",
+          "vendor": "Moonshot",
+          "score": 68.4,
+          "openWeight": true,
+          "modelId": "kimi-k2.7-code"
+        }
+      ]
+    }
+  }
+}

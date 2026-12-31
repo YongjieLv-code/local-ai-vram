@@ -11,6 +11,7 @@
     "./cn": "./src/cn.ts",
     "./use-categories": "./src/use-categories.ts",
     "./aa-benchmarks": "./src/aa-benchmarks.ts",
-    "./hf-stats.json": "./src/hf-stats.json"
+    "./hf-stats.json": "./src/hf-stats.json",
+    "./leaderboards-snapshot.json": "./src/leaderboards-snapshot.json"
   }
 }
