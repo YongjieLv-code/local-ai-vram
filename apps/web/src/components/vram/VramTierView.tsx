@@ -3,16 +3,20 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { REC_CATEGORY_META_ZH } from "@vramlens/models";
 import { GlassTabs } from "@/components/liquid-glass";
 import { ModelMetricsCard } from "@/components/shared/ModelMetricsCard";
+import { useHardware } from "@/components/providers/HardwareProvider";
 import { SITE } from "@/config/site";
 import { getRecommendations, makeVramPresetHardware, type RecCat } from "@/lib/catalog";
+import { REC_CATS_I18N } from "@/lib/i18n";
 
 export function VramTierView({ vramGB }: { vramGB: number }) {
+  const { lang } = useHardware();
+  const zh = lang === "zh";
   const [activeCat, setActiveCat] = useState<RecCat>("text");
   const presetHw = useMemo(() => makeVramPresetHardware(vramGB), [vramGB]);
   const recs = useMemo(() => getRecommendations(presetHw, 9), [presetHw]);
+  const cats = REC_CATS_I18N[lang];
 
   return (
     <div className="space-y-10">
@@ -22,7 +26,7 @@ export function VramTierView({ vramGB }: { vramGB: number }) {
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071e3] hover:underline dark:text-[#0a84ff]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          返回首页
+          {zh ? "返回首页" : "Back Home"}
         </Link>
 
         <div className="flex flex-wrap gap-1.5">
@@ -44,28 +48,38 @@ export function VramTierView({ vramGB }: { vramGB: number }) {
 
       <section className="space-y-2.5">
         <div className="text-xs font-medium text-[#86868b]">
-          {vramGB >= 64 ? "大内存 / 多卡配置参考" : "显存容量参考"}
+          {vramGB >= 64
+            ? zh
+              ? "大内存 / 多卡配置参考"
+              : "Unified Memory / Multi-GPU Guide"
+            : zh
+              ? "显存容量参考"
+              : "VRAM Capacity Guide"}
         </div>
         <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
-          {vramGB} GB 显存适合运行哪些本地模型？
+          {zh
+            ? `${vramGB} GB 显存适合运行哪些本地模型？`
+            : `Best local AI models for ${vramGB} GB VRAM`}
         </h1>
         <p className="max-w-2xl text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
-          按标准 Q4_K_M / 官方推荐量化测算（含 4K 基础上下文与运行时开销），以下模型可在 {vramGB} GB 配置上稳定运行。
+          {zh
+            ? `按标准 Q4_K_M / 官方推荐量化测算（含 4K 基础上下文与运行时开销），以下模型可在 ${vramGB} GB 配置上稳定运行。`
+            : `Estimated at default Q4_K_M / publisher quantization including 4K baseline context and runtime overhead for ${vramGB} GB memory.`}
         </p>
       </section>
 
       <section className="space-y-5">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <h2 className="text-xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
-            推荐模型列表
+            {zh ? "推荐模型列表" : "Recommended Models"}
           </h2>
           <div className="overflow-x-auto pb-1">
             <GlassTabs<RecCat>
-              aria-label="推荐分类"
+              aria-label={zh ? "推荐分类" : "Category"}
               size="sm"
               value={activeCat}
               onValueChange={setActiveCat}
-              options={REC_CATEGORY_META_ZH.map((c) => ({ value: c.key, label: c.shortTitle }))}
+              options={cats.map((c) => ({ value: c.key, label: c.shortTitle }))}
             />
           </div>
         </div>
@@ -83,7 +97,9 @@ export function VramTierView({ vramGB }: { vramGB: number }) {
           </div>
         ) : (
           <div className="apple-card rounded-3xl p-10 text-center text-sm text-[#86868b]">
-            {vramGB} GB 显存在当前场景下暂无流畅/紧凑运行的推荐模型。
+            {zh
+              ? `${vramGB} GB 显存在当前场景下暂无流畅/紧凑运行的推荐模型。`
+              : `No models fit comfortably in this category for ${vramGB} GB.`}
           </div>
         )}
       </section>

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   GitCompareArrows,
+  Globe,
   Layers,
   Moon,
   Sparkles,
@@ -15,6 +16,7 @@ import { GlassTabBar, type GlassTabBarItem } from "@/components/liquid-glass/gla
 import { useHardware } from "@/components/providers/HardwareProvider";
 import { NAV_ITEMS, SITE, type NavTabValue } from "@/config/site";
 import { SNAPSHOT_GENERATED_AT } from "@/lib/leaderboards";
+import { NAV_LABELS } from "@/lib/i18n";
 
 function PixelMark() {
   return (
@@ -39,23 +41,24 @@ function resolveNavTab(pathname: string): NavTabValue {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { theme, toggleTheme, displayName, memoryBudgetLabel } = useHardware();
+  const { theme, toggleTheme, lang, toggleLang, displayName, memoryBudgetLabel } = useHardware();
 
   const activeTab = resolveNavTab(pathname);
+  const navLabels = NAV_LABELS[lang];
 
   const tabItems = useMemo<readonly GlassTabBarItem<NavTabValue>[]>(
     () => [
-      { value: "home", label: "推荐", icon: <Sparkles className="h-[19px] w-[19px]" /> },
-      { value: "benchmarks", label: "跑分", icon: <BarChart3 className="h-[19px] w-[19px]" /> },
-      { value: "models", label: "模型", icon: <Layers className="h-[19px] w-[19px]" /> },
-      { value: "compare", label: "对比", icon: <GitCompareArrows className="h-[19px] w-[19px]" /> },
+      { value: "home", label: navLabels.home, icon: <Sparkles className="h-[19px] w-[19px]" /> },
+      { value: "benchmarks", label: navLabels.benchmarks, icon: <BarChart3 className="h-[19px] w-[19px]" /> },
+      { value: "models", label: navLabels.models, icon: <Layers className="h-[19px] w-[19px]" /> },
+      { value: "compare", label: navLabels.compare, icon: <GitCompareArrows className="h-[19px] w-[19px]" /> },
     ],
-    [],
+    [navLabels],
   );
 
   return (
     <div className="apple-canvas relative min-h-screen">
-      {/* Minimal Apple Top Utility Bar: domain | updated status */}
+      {/* Minimal Apple Top Utility Bar: domain | updated status | nav + lang + theme */}
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80">
         <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -74,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/benchmarks"
-              title={`当前硬件：${displayName} · ${memoryBudgetLabel}`}
+              title={`${displayName} · ${memoryBudgetLabel}`}
               className="hidden items-center gap-1.5 font-mono text-xs text-[#86868b] transition hover:text-[#1d1d1f] sm:inline-flex dark:hover:text-[#f5f5f7]"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
@@ -82,8 +85,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden max-w-[200px] truncate text-xs tabular-nums text-[#86868b] md:inline-block">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="hidden max-w-[180px] truncate text-xs tabular-nums text-[#86868b] lg:inline-block">
               {displayName} · {memoryBudgetLabel}
             </span>
 
@@ -100,34 +103,55 @@ export function AppShell({ children }: { children: ReactNode }) {
                         : "hover:text-[#1d1d1f] dark:hover:text-white"
                     }`}
                   >
-                    {item.label}
+                    {navLabels[item.value]}
                   </Link>
                 );
               })}
             </nav>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "切换为浅色外观" : "切换为深色外观"}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:bg-white/[0.1] dark:hover:text-white"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label={lang === "zh" ? "Switch to English" : "切换为简体中文"}
+                title={lang === "zh" ? "Switch to English" : "切换为简体中文"}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:bg-white/[0.1] dark:hover:text-white"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>{lang === "zh" ? "EN" : "中文"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === "dark"
+                    ? lang === "zh"
+                      ? "切换为浅色外观"
+                      : "Switch to light mode"
+                    : lang === "zh"
+                      ? "切换为深色外观"
+                      : "Switch to dark mode"
+                }
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6e6e73] transition hover:bg-black/[0.06] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:bg-white/[0.1] dark:hover:text-white"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-5xl px-5 pt-10 pb-36 sm:px-6 sm:pt-14">
-        {children}
-      </main>
+      <main className="mx-auto max-w-5xl px-5 pt-10 pb-36 sm:px-6 sm:pt-14">{children}</main>
 
       {/* Minimal Quiet Footer */}
       <footer className="border-t border-black/[0.06] pb-32 pt-8 dark:border-white/[0.08]">
         <div className="mx-auto flex max-w-5xl flex-col gap-5 px-5 text-xs text-[#86868b] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="max-w-md leading-relaxed">
-            所有硬件检测与显存测算均在本地浏览器完成，不上传任何设备信息。跑分数据摘自 Artificial Analysis 与 VBench 公开榜单。
+            {lang === "zh"
+              ? "所有硬件检测与显存测算均在本地浏览器完成，不上传任何设备信息。跑分数据摘自 LMArena、Artificial Analysis、SWE-bench、LiveBench 与 VBench 公开榜单。"
+              : "All hardware detection and VRAM calculations run locally in your browser—no data leaves your device. Benchmark snapshots sourced from LMArena, Artificial Analysis, SWE-bench, LiveBench & VBench."}
           </p>
           <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 tabular-nums">
             {SITE.vramTiers.map((gb) => (
@@ -147,7 +171,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-3">
         <div className="pointer-events-auto">
           <GlassTabBar<NavTabValue>
-            aria-label="底部导航"
+            aria-label={lang === "zh" ? "底部导航" : "Navigation"}
             value={activeTab}
             items={tabItems}
             onValueChange={(next) => {

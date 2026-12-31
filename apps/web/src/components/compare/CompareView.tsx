@@ -5,7 +5,6 @@ import Link from "next/link";
 import { getActiveParamsBillions, getMemoryProfile, models } from "@vramlens/models";
 import {
   GRADES,
-  STATUS_ZH,
   applyOverrides,
   evaluateModelComplete,
   getDeviceOverrides,
@@ -16,12 +15,8 @@ import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { DevicePickerSelect, type PickerOption } from "@/components/shared/DevicePickerSelect";
 import { useHardware } from "@/components/providers/HardwareProvider";
-import {
-  formatDeviceMemoryZh,
-  getDefaultQuant,
-  getDeviceListings,
-  recommendationModels,
-} from "@/lib/catalog";
+import { getDefaultQuant, getDeviceListings, recommendationModels } from "@/lib/catalog";
+import { STATUS_META, formatDeviceMemory } from "@/lib/i18n";
 
 function keyToHardware(key: string): HardwareInfo {
   const base: HardwareInfo = {
@@ -61,17 +56,19 @@ const QUANT_BPP: Record<string, { label: string; bpp: number }> = {
 const CUSTOM_PARAM_STOPS = [1.5, 3, 7, 9, 14, 24, 32, 70, 120, 235, 405, 671];
 
 export function CompareView() {
-  const { theme } = useHardware();
+  const { theme, lang } = useHardware();
+  const zh = lang === "zh";
+
   const devices = useMemo(() => getDeviceListings(), []);
   const options = useMemo<PickerOption[]>(
     () =>
       devices.map((d) => ({
         value: d.key,
         label: d.name,
-        sublabel: `${formatDeviceMemoryZh(d)} · ${d.bandwidth} GB/s`,
-        group: d.categoryZh,
+        sublabel: `${formatDeviceMemory(d, lang)} · ${d.bandwidth} GB/s`,
+        group: zh ? d.categoryZh : d.category,
       })),
-    [devices],
+    [devices, lang, zh],
   );
 
   const [keyA, setKeyA] = useState("gpu:RTX 4090D");
@@ -96,7 +93,7 @@ export function CompareView() {
       ramGB: totalRam,
       totalUsableRAM: totalRam,
       memoryBandwidth: effectiveBw,
-      deviceName: `${hwA.deviceName} + ${hwB.deviceName} 互联`,
+      deviceName: `${hwA.deviceName} + ${hwB.deviceName}`,
     };
   }, [bothApple, combineMacs, hwA, hwB]);
 
@@ -133,40 +130,55 @@ export function CompareView() {
     <div className="space-y-10">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
-          硬件对比与显存速算
+          {zh ? "硬件对比与显存速算" : "Compare Hardware & VRAM Calculator"}
         </h1>
         <p className="text-[15px] text-[#6e6e73] dark:text-[#a1a1a6]">
-          并排比较两套硬件的大模型推理表现，支持双 Mac 雷电互联与任意参数量显存估算。
+          {zh
+            ? "并排比较两套硬件的大模型推理表现，支持双 Mac 雷电互联与任意参数量显存估算。"
+            : "Compare two GPUs or Macs side by side, combine two Apple Silicon Macs, or estimate any custom parameter size."}
         </p>
       </div>
 
-      {/* Hardware A vs B */}
       <section className="apple-card rounded-3xl p-6 sm:p-8">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">硬件 A</span>
+              <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+                {zh ? "硬件 A" : "Device A"}
+              </span>
               <span className="tabular-nums text-[#86868b]">
                 {hwA.isAppleSilicon
-                  ? `${hwA.totalUsableRAM}G 统一内存`
-                  : `${hwA.estimatedVRAM ?? hwA.ramGB}G 显存`}{" "}
+                  ? `${hwA.totalUsableRAM}G ${zh ? "统一内存" : "Unified"}`
+                  : `${hwA.estimatedVRAM ?? hwA.ramGB}G ${zh ? "显存" : "VRAM"}`}{" "}
                 · {hwA.memoryBandwidth ?? "?"} GB/s
               </span>
             </div>
-            <DevicePickerSelect value={keyA} options={options} onChange={setKeyA} />
+            <DevicePickerSelect
+              value={keyA}
+              options={options}
+              searchPlaceholder={zh ? "搜索显卡或 Mac" : "Search GPU or Mac"}
+              onChange={setKeyA}
+            />
           </div>
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">硬件 B</span>
+              <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
+                {zh ? "硬件 B" : "Device B"}
+              </span>
               <span className="tabular-nums text-[#86868b]">
                 {hwB.isAppleSilicon
-                  ? `${hwB.totalUsableRAM}G 统一内存`
-                  : `${hwB.estimatedVRAM ?? hwB.ramGB}G 显存`}{" "}
+                  ? `${hwB.totalUsableRAM}G ${zh ? "统一内存" : "Unified"}`
+                  : `${hwB.estimatedVRAM ?? hwB.ramGB}G ${zh ? "显存" : "VRAM"}`}{" "}
                 · {hwB.memoryBandwidth ?? "?"} GB/s
               </span>
             </div>
-            <DevicePickerSelect value={keyB} options={options} onChange={setKeyB} />
+            <DevicePickerSelect
+              value={keyB}
+              options={options}
+              searchPlaceholder={zh ? "搜索显卡或 Mac" : "Search GPU or Mac"}
+              onChange={setKeyB}
+            />
           </div>
         </div>
 
@@ -178,27 +190,34 @@ export function CompareView() {
             disabled={!bothApple}
             checked={bothApple && combineMacs}
             onChange={setCombineMacs}
-            label="双 Mac 雷电互联（合并两台 Apple Silicon 统一内存，各预留 25% 给系统）"
+            label={
+              zh
+                ? "双 Mac 雷电互联（合并两台 Apple Silicon 统一内存，各预留 25% 给系统）"
+                : "Combine two Apple Silicon Macs (25% OS memory reserve per host)"
+            }
           />
           {!bothApple && (
-            <span className="text-xs text-[#86868b]">选择两款 Apple Silicon 后可启用</span>
+            <span className="text-xs text-[#86868b]">
+              {zh ? "选择两款 Apple Silicon 后可启用" : "Select two Apple Silicon chips to enable"}
+            </span>
           )}
         </div>
       </section>
 
-      {/* Arbitrary Custom Model Calculator */}
       <section className="apple-card space-y-6 rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
-              自定义参数显存速算
+              {zh ? "自定义参数显存速算" : "Custom Model Parameter Calculator"}
             </h2>
             <p className="mt-0.5 text-xs text-[#86868b]">
-              快速测算任意未收录的新开源模型在两套硬件上的可行性
+              {zh
+                ? "快速测算任意未收录的新开源模型在两套硬件上的可行性"
+                : "Quickly estimate VRAM and speed for any uncatalogued model"}
             </p>
           </div>
           <GlassTabs
-            aria-label="量化精度"
+            aria-label={zh ? "量化精度" : "Quantization"}
             size="sm"
             value={customQuant}
             onValueChange={setCustomQuant}
@@ -209,9 +228,9 @@ export function CompareView() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
             <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="text-[#86868b]">总参数量</span>
+              <span className="text-[#86868b]">{zh ? "总参数量" : "Parameter Count"}</span>
               <span className="font-semibold tabular-nums text-[#0071e3] dark:text-[#0a84ff]">
-                {customParams}B · 约需 {customVram} GB
+                {customParams}B · {zh ? `约需 ${customVram} GB` : `~${customVram} GB VRAM`}
               </span>
             </div>
             <RangeSlider
@@ -251,7 +270,7 @@ export function CompareView() {
                 <span className="text-xs font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
                   {customEvalA.toksPerSec !== null
                     ? `~${customEvalA.toksPerSec} tok/s`
-                    : STATUS_ZH[customEvalA.status].label}
+                    : STATUS_META[lang][customEvalA.status].label}
                 </span>
               </div>
             </div>
@@ -268,7 +287,7 @@ export function CompareView() {
                 <span className="text-xs font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
                   {customEvalB.toksPerSec !== null
                     ? `~${customEvalB.toksPerSec} tok/s`
-                    : STATUS_ZH[customEvalB.status].label}
+                    : STATUS_META[lang][customEvalB.status].label}
                 </span>
               </div>
             </div>
@@ -276,20 +295,19 @@ export function CompareView() {
         </div>
       </section>
 
-      {/* Comparison Matrix */}
       <section className="space-y-4">
         <h2 className="text-xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
-          代表模型对比
+          {zh ? "代表模型对比" : "Representative Models"}
         </h2>
 
         <div className="apple-card overflow-x-auto rounded-3xl">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-black/[0.06] text-xs text-[#86868b] dark:border-white/[0.08]">
-                <th className="px-5 py-3.5 font-medium">模型</th>
-                <th className="px-5 py-3.5 font-medium">显存需求</th>
+                <th className="px-5 py-3.5 font-medium">{zh ? "模型" : "Model"}</th>
+                <th className="px-5 py-3.5 font-medium">{zh ? "显存需求" : "VRAM Needed"}</th>
                 <th className="px-5 py-3.5 font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
-                  {combinedHw ? `双 Mac 互联 (${combinedHw.totalUsableRAM}G)` : hwA.deviceName}
+                  {combinedHw ? `${zh ? "双 Mac 互联" : "Dual Mac"} (${combinedHw.totalUsableRAM}G)` : hwA.deviceName}
                 </th>
                 <th className="px-5 py-3.5 font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
                   {hwB.deviceName}
@@ -316,7 +334,7 @@ export function CompareView() {
                       </Link>
                       <div className="text-[11px] tabular-nums text-[#86868b]">
                         {m.params}
-                        {m.architecture === "moe" && m.activeParams ? ` · 激活 ${m.activeParams}` : ""}
+                        {m.architecture === "moe" && m.activeParams ? ` · ${m.activeParams}` : ""}
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-xs tabular-nums text-[#6e6e73] dark:text-[#a1a1a6]">
@@ -334,7 +352,7 @@ export function CompareView() {
                           {evA.grade}
                         </span>
                         <span className="text-xs">
-                          {evA.toksPerSec !== null ? `~${evA.toksPerSec} tok/s` : STATUS_ZH[evA.status].label}
+                          {evA.toksPerSec !== null ? `~${evA.toksPerSec} tok/s` : STATUS_META[lang][evA.status].label}
                         </span>
                       </div>
                     </td>
@@ -350,7 +368,7 @@ export function CompareView() {
                           {evB.grade}
                         </span>
                         <span className="text-xs">
-                          {evB.toksPerSec !== null ? `~${evB.toksPerSec} tok/s` : STATUS_ZH[evB.status].label}
+                          {evB.toksPerSec !== null ? `~${evB.toksPerSec} tok/s` : STATUS_META[lang][evB.status].label}
                         </span>
                       </div>
                     </td>

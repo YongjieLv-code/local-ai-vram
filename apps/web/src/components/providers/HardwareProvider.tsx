@@ -21,6 +21,7 @@ import {
   type HardwareOverrides,
 } from "@vramlens/compatibility";
 import { GlassSurfaceProvider } from "@/components/liquid-glass";
+import type { Lang } from "@/lib/i18n";
 
 export type ThemeMode = "light" | "dark";
 
@@ -63,24 +64,35 @@ interface HardwareContextValue {
   resetToDetected: () => void;
   theme: ThemeMode;
   toggleTheme: () => void;
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  toggleLang: () => void;
 }
 
 const HardwareContext = createContext<HardwareContextValue | null>(null);
 
 const THEME_KEY = "local-ai-calc-theme";
+const LANG_KEY = "local-ai-calc-lang";
 
 export function HardwareProvider({ children }: { children: ReactNode }) {
   const [detected, setDetected] = useState<HardwareInfo | null>(null);
   const [overrides, setOverrides] = useState<HardwareOverrides>({});
   const [detecting, setDetecting] = useState(true);
   const [theme, setTheme] = useState<ThemeMode>("light");
+  const [lang, setLangState] = useState<Lang>("zh");
 
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem(THEME_KEY) as ThemeMode | null;
-      const initial: ThemeMode = savedTheme === "dark" ? "dark" : "light";
-      setTheme(initial);
-      document.documentElement.classList.toggle("dark", initial === "dark");
+      const initialTheme: ThemeMode = savedTheme === "dark" ? "dark" : "light";
+      setTheme(initialTheme);
+      document.documentElement.classList.toggle("dark", initialTheme === "dark");
+
+      const savedLang = localStorage.getItem(LANG_KEY) as Lang | null;
+      const initialLang: Lang = savedLang === "en" ? "en" : "zh";
+      setLangState(initialLang);
+      document.documentElement.lang = initialLang === "zh" ? "zh-CN" : "en";
+
       setOverrides(getHardwareOverrides());
     } catch {
       document.documentElement.classList.remove("dark");
@@ -174,6 +186,18 @@ export function HardwareProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+    try {
+      localStorage.setItem(LANG_KEY, next);
+    } catch {}
+  }, []);
+
+  const toggleLang = useCallback(() => {
+    setLang(lang === "zh" ? "en" : "zh");
+  }, [lang, setLang]);
+
   const isUnified = usesUnifiedMemory(hardware);
   const displayName = getDisplayName(hardware);
   const count = hardware.gpuCount && hardware.gpuCount > 1 ? hardware.gpuCount : 1;
@@ -181,9 +205,14 @@ export function HardwareProvider({ children }: { children: ReactNode }) {
     ? hardware.totalUsableRAM ?? hardware.ramGB ?? 16
     : (hardware.estimatedVRAM ?? hardware.ramGB ?? 16) * count;
   const memoryBudgetGB = isUnified ? Math.round(totalVram * 0.75 * 10) / 10 : totalVram;
-  const memoryBudgetLabel = isUnified
-    ? `${totalVram} GB 统一内存`
-    : `${count > 1 ? `${count}×` : ""}${totalVram} GB 显存`;
+  const memoryBudgetLabel =
+    lang === "zh"
+      ? isUnified
+        ? `${totalVram} GB 统一内存`
+        : `${count > 1 ? `${count}×` : ""}${totalVram} GB 显存`
+      : isUnified
+        ? `${totalVram} GB Unified`
+        : `${count > 1 ? `${count}×` : ""}${totalVram} GB VRAM`;
 
   const value = useMemo<HardwareContextValue>(
     () => ({
@@ -202,6 +231,9 @@ export function HardwareProvider({ children }: { children: ReactNode }) {
       resetToDetected,
       theme,
       toggleTheme,
+      lang,
+      setLang,
+      toggleLang,
     }),
     [
       hardware,
@@ -219,6 +251,9 @@ export function HardwareProvider({ children }: { children: ReactNode }) {
       resetToDetected,
       theme,
       toggleTheme,
+      lang,
+      setLang,
+      toggleLang,
     ],
   );
 

@@ -7,7 +7,8 @@ import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { DevicePickerSelect, type PickerOption } from "@/components/shared/DevicePickerSelect";
 import { useHardware } from "@/components/providers/HardwareProvider";
 import { SITE } from "@/config/site";
-import { formatDeviceMemoryZh, getDeviceListings } from "@/lib/catalog";
+import { getDeviceListings } from "@/lib/catalog";
+import { formatDeviceMemory } from "@/lib/i18n";
 
 const VRAM_STOPS = [4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 192];
 
@@ -37,17 +38,20 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
     setGpuCount,
     resetToDetected,
     theme,
+    lang,
   } = useHardware();
+
+  const zh = lang === "zh";
 
   const deviceOptions = useMemo<PickerOption[]>(
     () =>
       getDeviceListings().map((d) => ({
         value: d.key,
         label: d.name,
-        sublabel: `${formatDeviceMemoryZh(d)} · ${d.bandwidth} GB/s`,
-        group: d.categoryZh,
+        sublabel: `${formatDeviceMemory(d, lang)} · ${d.bandwidth} GB/s`,
+        group: zh ? d.categoryZh : d.category,
       })),
-    [],
+    [lang, zh],
   );
 
   const currentVram = isUnified
@@ -60,7 +64,6 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
   return (
     <section className="apple-card rounded-3xl p-6 sm:p-8">
       <div className="space-y-6">
-        {/* Header: Device Name + Picker */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs text-[#86868b]">
@@ -71,14 +74,20 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
               />
               <span>
                 {detecting
-                  ? "正在识别当前设备"
+                  ? zh
+                    ? "正在识别当前设备"
+                    : "Detecting hardware..."
                   : hasOverrides
-                    ? "已手动切换硬件配置"
-                    : "已从浏览器自动识别"}
+                    ? zh
+                      ? "已手动切换硬件配置"
+                      : "Custom hardware selected"
+                    : zh
+                      ? "已从浏览器自动识别"
+                      : "Detected automatically"}
               </span>
               {hardware.gpuSanitized && !hasOverrides && (
                 <span className="text-amber-600 dark:text-amber-400">
-                  · 浏览器屏蔽了具体显卡名，请手动选择
+                  {zh ? "· 浏览器屏蔽了具体显卡名，请手动选择" : "· GPU masked by browser, pick manually"}
                 </span>
               )}
             </div>
@@ -91,7 +100,8 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
             <DevicePickerSelect
               value={overrides.device ?? null}
               options={deviceOptions}
-              placeholder="更换显卡 / Mac"
+              placeholder={zh ? "更换显卡 / Mac" : "Switch GPU / Mac"}
+              searchPlaceholder={zh ? "搜索显卡或 Mac（如 4090D、M4 Max）" : "Search GPU or Mac (e.g. 4090, M4 Max)"}
               onChange={(val) => selectDevice(val)}
               className="w-full sm:w-64"
             />
@@ -99,68 +109,75 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
               <button
                 type="button"
                 onClick={resetToDetected}
-                title="恢复自动识别"
+                title={zh ? "恢复自动识别" : "Reset to detected"}
                 className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-[#0071e3] transition hover:bg-[#0071e3]/10 dark:text-[#0a84ff] dark:hover:bg-[#0a84ff]/15"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                重置
+                {zh ? "重置" : "Reset"}
               </button>
             )}
           </div>
         </div>
 
-        {/* Clean Hairline Spec Row (No box-in-box noise) */}
         <div className="grid grid-cols-2 gap-y-4 border-y border-black/[0.06] py-5 sm:grid-cols-4 sm:divide-x sm:divide-black/[0.06] dark:border-white/[0.08] dark:sm:divide-white/[0.08]">
           <div className="sm:pr-5">
-            <div className="text-xs text-[#86868b]">{isUnified ? "统一内存" : "可用显存"}</div>
+            <div className="text-xs text-[#86868b]">
+              {isUnified ? (zh ? "统一内存" : "Unified Memory") : zh ? "可用显存" : "Available VRAM"}
+            </div>
             <div className="mt-1 text-lg font-semibold tabular-nums text-[#1d1d1f] dark:text-[#f5f5f7]">
               {memoryBudgetLabel}
             </div>
           </div>
 
           <div className="sm:px-5">
-            <div className="text-xs text-[#86868b]">显存 / 内存带宽</div>
+            <div className="text-xs text-[#86868b]">{zh ? "显存 / 内存带宽" : "Memory Bandwidth"}</div>
             <div className="mt-1 text-lg font-semibold tabular-nums text-[#1d1d1f] dark:text-[#f5f5f7]">
               {hardware.memoryBandwidth
                 ? `${Math.round(hardware.memoryBandwidth * (hardware.gpuCount ?? 1))} GB/s`
-                : "待估算"}
+                : zh
+                  ? "待估算"
+                  : "Estimating"}
             </div>
           </div>
 
           <div className="sm:px-5">
             <div className="text-xs text-[#86868b]">
-              {isUnified ? "内存架构" : "系统内存"}
+              {isUnified ? (zh ? "内存架构" : "Architecture") : zh ? "系统内存" : "System RAM"}
             </div>
             <div className="mt-1 text-lg font-semibold tabular-nums text-[#1d1d1f] dark:text-[#f5f5f7]">
               {isUnified
                 ? hardware.isAppleSilicon
                   ? "Apple Silicon"
-                  : "共享内存"
+                  : zh
+                    ? "共享内存"
+                    : "Unified"
                 : hardware.systemRAM
                   ? `${hardware.systemRAM} GB`
-                  : "未指定"}
+                  : zh
+                    ? "未指定"
+                    : "N/A"}
             </div>
           </div>
 
           <div className="sm:pl-5">
             <div className="text-xs text-[#86868b]">
-              {isUnified ? "系统预留" : "多卡数量"}
+              {isUnified ? (zh ? "系统预留" : "OS Reserve") : zh ? "多卡数量" : "GPU Count"}
             </div>
             <div className="mt-1">
               {isUnified ? (
                 <span className="text-sm font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
-                  约 75% 可用于模型
+                  {zh ? "约 75% 可用于模型" : "~75% usable for models"}
                 </span>
               ) : (
                 <GlassTabs
-                  aria-label="多卡数量"
+                  aria-label={zh ? "多卡数量" : "GPU Count"}
                   size="sm"
                   value={gpuCountStr}
                   onValueChange={(val) => setGpuCount(Number(val))}
                   options={[
-                    { value: "1", label: "1卡" },
-                    { value: "2", label: "2卡" },
-                    { value: "4", label: "4卡" },
+                    { value: "1", label: zh ? "1卡" : "1×" },
+                    { value: "2", label: zh ? "2卡" : "2×" },
+                    { value: "4", label: zh ? "4卡" : "4×" },
                   ]}
                 />
               )}
@@ -168,13 +185,14 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
 
-        {/* Tactile Liquid Glass Slider + Quiet Presets */}
         {!compact && (
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <div className="mb-1 flex items-center justify-between text-xs">
                 <span className="text-[#6e6e73] dark:text-[#a1a1a6]">
-                  调节单卡{isUnified ? "内存" : "显存"}模拟
+                  {zh
+                    ? `调节单卡${isUnified ? "内存" : "显存"}模拟`
+                    : `Adjust ${isUnified ? "memory" : "VRAM"} capacity`}
                 </span>
                 <span className="font-semibold tabular-nums text-[#0071e3] dark:text-[#0a84ff]">
                   {currentVram} GB
@@ -205,7 +223,9 @@ export function HardwareBanner({ compact = false }: { compact?: boolean }) {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="mb-2.5 text-xs text-[#86868b]">常用设备快速切换</div>
+              <div className="mb-2.5 text-xs text-[#86868b]">
+                {zh ? "常用设备快速切换" : "Popular hardware presets"}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {SITE.quickPresets.map((preset) => {
                   const active =

@@ -1,21 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import {
-  getActiveParamsBillions,
-  getMemoryProfile,
-  getModelSummaryZh,
-  getProviderLabelZh,
-  type AIModel,
-} from "@vramlens/models";
+import { getActiveParamsBillions, getMemoryProfile, type AIModel } from "@vramlens/models";
 import {
   GRADES,
-  STATUS_ZH,
   evaluateModelComplete,
   memoryLevel,
   type HardwareInfo,
 } from "@vramlens/compatibility";
+import { useHardware } from "@/components/providers/HardwareProvider";
 import { getDefaultQuant, getModelBenchmarkBadge } from "@/lib/catalog";
+import {
+  GRADE_LABELS,
+  STATUS_META,
+  getModelSummary,
+  getProviderLabel,
+} from "@/lib/i18n";
 
 const LEVEL_BAR_COLORS = {
   ok: "bg-[#34c759]",
@@ -31,13 +31,15 @@ interface ModelMetricsCardProps {
 }
 
 export function ModelMetricsCard({ model, hardware, rank }: ModelMetricsCardProps) {
+  const { lang } = useHardware();
   const quant = getDefaultQuant(model);
   const evaluation = evaluateModelComplete(quant.vramGB, hardware, model.paramsBillions, {
     activeParamsBillions: getActiveParamsBillions(model),
     memoryProfile: getMemoryProfile(model),
   });
-  const gradeInfo = GRADES[evaluation.grade];
-  const statusInfo = STATUS_ZH[evaluation.status];
+  const gradeColor = GRADES[evaluation.grade].color;
+  const gradeLabel = GRADE_LABELS[lang][evaluation.grade];
+  const statusInfo = STATUS_META[lang][evaluation.status];
   const pct = evaluation.memPct ?? 0;
   const level = memoryLevel(evaluation.status, pct);
   const aaBadge = getModelBenchmarkBadge(model);
@@ -56,7 +58,7 @@ export function ModelMetricsCard({ model, hardware, rank }: ModelMetricsCardProp
                   #{rank}
                 </span>
               )}
-              <span className="truncate">{getProviderLabelZh(model.provider)}</span>
+              <span className="truncate">{getProviderLabel(model.provider, lang)}</span>
               <span>·</span>
               <span className="tabular-nums">{model.params}</span>
               {model.architecture === "moe" && model.activeParams && (
@@ -71,17 +73,17 @@ export function ModelMetricsCard({ model, hardware, rank }: ModelMetricsCardProp
           <span
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums"
             style={{
-              backgroundColor: `${gradeInfo.color}18`,
-              color: gradeInfo.color,
+              backgroundColor: `${gradeColor}18`,
+              color: gradeColor,
             }}
-            title={`${gradeInfo.letter} 级 · ${gradeInfo.label}`}
+            title={`${evaluation.grade} · ${gradeLabel}`}
           >
-            {gradeInfo.letter}
+            {evaluation.grade}
           </span>
         </div>
 
         <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
-          {getModelSummaryZh(model)}
+          {getModelSummary(model, lang)}
         </p>
       </div>
 

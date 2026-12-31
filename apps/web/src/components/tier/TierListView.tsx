@@ -15,13 +15,15 @@ import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { HardwareBanner } from "@/components/shared/HardwareBanner";
 import { useHardware } from "@/components/providers/HardwareProvider";
 import { recommendationModels } from "@/lib/catalog";
+import { GRADE_LABELS } from "@/lib/i18n";
 
 type TierCat = "all" | "text" | "code" | "image" | "video";
 
 const TIER_ORDER: Grade[] = ["S", "A", "B", "C", "D", "F"];
 
 export function TierListView() {
-  const { hardware, displayName, memoryBudgetLabel, theme } = useHardware();
+  const { hardware, displayName, memoryBudgetLabel, theme, lang } = useHardware();
+  const zh = lang === "zh";
   const [cat, setCat] = useState<TierCat>("all");
   const [onlyChinese, setOnlyChinese] = useState(false);
 
@@ -81,14 +83,13 @@ export function TierListView() {
 
     ctx.scale(2, 2);
 
-    // Clean Apple light or dark canvas export matching current theme
     const isDark = theme === "dark";
     ctx.fillStyle = isDark ? "#000000" : "#f5f5f7";
     ctx.fillRect(0, 0, width, totalH);
 
     ctx.fillStyle = "#86868b";
     ctx.font = '500 13px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText("本地 AI 模型适配天梯图（S–F 评级）", pad, 42);
+    ctx.fillText(zh ? "本地 AI 模型适配天梯图（S–F 评级）" : "Local AI Model Tier List (S–F)", pad, 42);
 
     ctx.fillStyle = isDark ? "#f5f5f7" : "#1d1d1f";
     ctx.font = '600 26px "PingFang SC", "Microsoft YaHei", sans-serif';
@@ -96,31 +97,32 @@ export function TierListView() {
 
     let y = headerH;
     for (const row of visibleRows) {
-      const gInfo = GRADES[row.grade];
+      const gColor = GRADES[row.grade].color;
+      const gLabel = GRADE_LABELS[lang][row.grade];
 
       ctx.fillStyle = isDark ? "#1c1c1e" : "#ffffff";
       ctx.beginPath();
       ctx.roundRect(pad, y, width - pad * 2, row.h, 18);
       ctx.fill();
 
-      ctx.fillStyle = `${gInfo.color}22`;
+      ctx.fillStyle = `${gColor}22`;
       ctx.beginPath();
       ctx.roundRect(pad + 12, y + 12, 92, row.h - 24, 12);
       ctx.fill();
 
-      ctx.fillStyle = gInfo.color;
+      ctx.fillStyle = gColor;
       ctx.font = '700 30px -apple-system, ui-monospace, monospace';
-      ctx.fillText(gInfo.letter, pad + 47, y + row.h / 2 + 4);
+      ctx.fillText(row.grade, pad + 47, y + row.h / 2 + 4);
 
       ctx.font = '500 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(gInfo.label, pad + 34, y + row.h / 2 + 23);
+      ctx.fillText(gLabel, pad + 28, y + row.h / 2 + 23);
 
       const chipStartX = pad + 122;
       const chipW = (width - pad * 2 - 138) / 4;
       if (row.items.length === 0) {
         ctx.fillStyle = "#86868b";
         ctx.font = '13px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText("当前评级无模型", chipStartX + 8, y + row.h / 2 + 5);
+        ctx.fillText(zh ? "当前评级无模型" : "No models in tier", chipStartX + 8, y + row.h / 2 + 5);
       } else {
         row.items.forEach((item, idx) => {
           const col = idx % 4;
@@ -149,7 +151,7 @@ export function TierListView() {
 
     ctx.fillStyle = "#86868b";
     ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText("理论显存与速度估算仅供参考", pad, totalH - 22);
+    ctx.fillText(zh ? "理论显存与速度估算仅供参考" : "Theoretical VRAM & speed estimates for reference", pad, totalH - 22);
 
     const url = canvas.toDataURL("image/png");
     const link = document.createElement("a");
@@ -167,13 +169,15 @@ export function TierListView() {
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071e3] hover:underline dark:text-[#0a84ff]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            返回跑分对比
+            {zh ? "返回跑分对比" : "Back to Leaderboards"}
           </Link>
           <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
-            S–F 适配天梯图
+            {zh ? "S–F 适配天梯图" : "S–F Hardware Tier List"}
           </h1>
           <p className="text-[15px] text-[#6e6e73] dark:text-[#a1a1a6]">
-            按当前硬件分组展示全部主力模型梯队，支持一键导出高清 PNG。
+            {zh
+              ? "按当前硬件分组展示全部主力模型梯队，支持一键导出高清 PNG。"
+              : "See how every curated open model ranks on your hardware and export as a shareable PNG."}
           </p>
         </div>
 
@@ -182,12 +186,12 @@ export function TierListView() {
           material="tinted"
           className="bg-[#0071e3] text-white dark:bg-[#0a84ff]"
           icon={<Download className="h-4 w-4" />}
-          pendingLabel="生成中"
-          successLabel="已保存长图"
+          pendingLabel={zh ? "生成中" : "Exporting"}
+          successLabel={zh ? "已保存长图" : "Saved PNG"}
           resetAfter={2200}
           onAction={exportTierImage}
         >
-          导出 PNG 长图
+          {zh ? "导出 PNG 长图" : "Export PNG"}
         </GlassActionButton>
       </div>
 
@@ -196,16 +200,16 @@ export function TierListView() {
       <div className="apple-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div className="overflow-x-auto pb-1">
           <GlassTabs<TierCat>
-            aria-label="天梯图类别"
+            aria-label={zh ? "天梯图类别" : "Category"}
             size="sm"
             value={cat}
             onValueChange={setCat}
             options={[
-              { value: "all", label: "全部" },
-              { value: "text", label: "对话推理" },
-              { value: "code", label: "编程" },
-              { value: "image", label: "绘图" },
-              { value: "video", label: "视频" },
+              { value: "all", label: zh ? "全部" : "All" },
+              { value: "text", label: zh ? "对话推理" : "Chat" },
+              { value: "code", label: zh ? "编程" : "Code" },
+              { value: "image", label: zh ? "绘图" : "Image" },
+              { value: "video", label: zh ? "视频" : "Video" },
             ]}
           />
         </div>
@@ -216,13 +220,14 @@ export function TierListView() {
           color={theme === "dark" ? "#0a84ff" : "#0071e3"}
           checked={onlyChinese}
           onChange={setOnlyChinese}
-          label="仅看国产开源"
+          label={zh ? "仅看国产开源" : "Chinese Labs only"}
         />
       </div>
 
       <div className="space-y-3">
         {TIER_ORDER.map((grade) => {
-          const info = GRADES[grade];
+          const gColor = GRADES[grade].color;
+          const gLabel = GRADE_LABELS[lang][grade];
           const items = grouped[grade];
           return (
             <div
@@ -231,16 +236,16 @@ export function TierListView() {
             >
               <div
                 className="flex shrink-0 items-center justify-between rounded-xl px-4 py-3 sm:w-28 sm:flex-col sm:justify-center sm:text-center"
-                style={{ backgroundColor: `${info.color}18` }}
+                style={{ backgroundColor: `${gColor}18` }}
               >
-                <span className="text-3xl font-bold leading-none tabular-nums" style={{ color: info.color }}>
-                  {info.letter}
+                <span className="text-3xl font-bold leading-none tabular-nums" style={{ color: gColor }}>
+                  {grade}
                 </span>
-                <span className="mt-1 text-xs font-medium" style={{ color: info.color }}>
-                  {info.label}
+                <span className="mt-1 text-xs font-medium" style={{ color: gColor }}>
+                  {gLabel}
                 </span>
                 <span className="text-[10px] tabular-nums text-[#86868b] sm:mt-1">
-                  {items.length} 款
+                  {items.length}
                 </span>
               </div>
 
@@ -259,7 +264,9 @@ export function TierListView() {
                     </Link>
                   ))
                 ) : (
-                  <span className="self-center px-2 text-xs text-[#86868b]">该评级暂无模型</span>
+                  <span className="self-center px-2 text-xs text-[#86868b]">
+                    {zh ? "该评级暂无模型" : "No models in this tier"}
+                  </span>
                 )}
               </div>
             </div>
