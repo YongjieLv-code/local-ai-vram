@@ -1,0 +1,16 @@
+{
+  "name": "@vramlens/models",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./context": "./src/context.ts",
+    "./cn": "./src/cn.ts",
+    "./use-categories": "./src/use-categories.ts",
+    "./aa-benchmarks": "./src/aa-benchmarks.ts",
+    "./hf-stats.json": "./src/hf-stats.json"
+  }
+}

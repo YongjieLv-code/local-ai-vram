@@ -1,0 +1,92 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { REC_CATEGORY_META_ZH } from "@vramlens/models";
+import { GlassTabs } from "@/components/liquid-glass";
+import { ModelMetricsCard } from "@/components/shared/ModelMetricsCard";
+import { SITE } from "@/config/site";
+import { getRecommendations, makeVramPresetHardware, type RecCat } from "@/lib/catalog";
+
+export function VramTierView({ vramGB }: { vramGB: number }) {
+  const [activeCat, setActiveCat] = useState<RecCat>("text");
+  const presetHw = useMemo(() => makeVramPresetHardware(vramGB), [vramGB]);
+  const recs = useMemo(() => getRecommendations(presetHw, 9), [presetHw]);
+
+  return (
+    <div className="space-y-10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071e3] hover:underline dark:text-[#0a84ff]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          返回首页
+        </Link>
+
+        <div className="flex flex-wrap gap-1.5">
+          {SITE.vramTiers.map((gb) => (
+            <Link
+              key={gb}
+              href={`/vram/${gb}gb`}
+              className={`rounded-full px-3 py-1 text-xs font-medium tabular-nums transition ${
+                gb === vramGB
+                  ? "bg-[#1d1d1f] text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]"
+                  : "bg-black/[0.05] text-[#6e6e73] hover:text-[#1d1d1f] dark:bg-white/[0.08] dark:text-[#a1a1a6] dark:hover:text-white"
+              }`}
+            >
+              {gb}GB
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <section className="space-y-2.5">
+        <div className="text-xs font-medium text-[#86868b]">
+          {vramGB >= 64 ? "大内存 / 多卡配置参考" : "显存容量参考"}
+        </div>
+        <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
+          {vramGB} GB 显存适合运行哪些本地模型？
+        </h1>
+        <p className="max-w-2xl text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
+          按标准 Q4_K_M / 官方推荐量化测算（含 4K 基础上下文与运行时开销），以下模型可在 {vramGB} GB 配置上稳定运行。
+        </p>
+      </section>
+
+      <section className="space-y-5">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <h2 className="text-xl font-semibold tracking-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+            推荐模型列表
+          </h2>
+          <div className="overflow-x-auto pb-1">
+            <GlassTabs<RecCat>
+              aria-label="推荐分类"
+              size="sm"
+              value={activeCat}
+              onValueChange={setActiveCat}
+              options={REC_CATEGORY_META_ZH.map((c) => ({ value: c.key, label: c.shortTitle }))}
+            />
+          </div>
+        </div>
+
+        {recs[activeCat].length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recs[activeCat].map((item, idx) => (
+              <ModelMetricsCard
+                key={item.id}
+                model={item.model}
+                hardware={presetHw}
+                rank={idx + 1}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="apple-card rounded-3xl p-10 text-center text-sm text-[#86868b]">
+            {vramGB} GB 显存在当前场景下暂无流畅/紧凑运行的推荐模型。
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

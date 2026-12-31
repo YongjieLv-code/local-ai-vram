@@ -1,0 +1,16 @@
+{
+  "name": "local-ai-vram",
+  "private": true,
+  "version": "0.1.0",
+  "description": "本地 AI 模型显存测算、硬件兼容评估与多网站跑分对比工具站",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @vramlens/web dev",
+    "build": "pnpm --filter @vramlens/web build",
+    "typecheck": "pnpm --filter @vramlens/web typecheck",
+    "lint": "pnpm --filter @vramlens/web lint"
+  }
+}
