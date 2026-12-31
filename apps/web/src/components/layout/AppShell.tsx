@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <AgentMark />
               <span className="text-[15px] font-semibold tracking-[-0.02em] tabular-nums">
                 <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">{SITE.domainName}</span>
-                <span className="font-medium text-[#0071e3] dark:text-[#0a84ff]">{SITE.domainTld}</span>
+                <span className="font-bold text-[#0071e3] dark:text-[#0a84ff]">{SITE.domainTld}</span>
               </span>
             </Link>
 
