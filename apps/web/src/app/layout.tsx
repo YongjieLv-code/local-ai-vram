@@ -6,9 +6,10 @@ import { AppShell } from "@/components/layout/AppShell";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   title: {
     default: SITE.title,
-    template: `%s · ${SITE.title}`,
+    template: `%s · ${SITE.domainName}${SITE.domainTld}`,
   },
   description: SITE.description,
   keywords: [

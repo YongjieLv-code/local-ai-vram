@@ -1,8 +1,8 @@
 export const SITE = {
-  /** 左上角显示的域名（部署绑定自定义域名后直接改这里即可） */
-  domainName: "localai",
-  domainTld: ".run",
-  title: "本地 AI 硬件与模型测算",
+  domainName: "agent2027",
+  domainTld: ".cv",
+  url: "https://agent2027.cv",
+  title: "agent2027.cv · 本地 AI 硬件与模型测算",
   description:
     "浏览器本地自动识别显卡与 Mac 统一内存，结合 Artificial Analysis、GPQA 与 VBench 权威测评跑分，实时估算开源 AI 模型的量化显存占用、上下文开销与推理速度。",
   vramTiers: [8, 12, 16, 24, 32, 48, 64, 128] as const,

@@ -18,16 +18,30 @@ import { NAV_ITEMS, SITE, type NavTabValue } from "@/config/site";
 import { SNAPSHOT_GENERATED_AT } from "@/lib/leaderboards";
 import { NAV_LABELS } from "@/lib/i18n";
 
-function PixelMark() {
+function AgentMark() {
   return (
-    <svg viewBox="0 0 12 12" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <rect x="1" y="1" width="2.5" height="2.5" fill="#22c55e" />
-      <rect x="1" y="4.75" width="2.5" height="2.5" fill="#16a34a" />
-      <rect x="4.75" y="4.75" width="2.5" height="2.5" fill="#22c55e" />
-      <rect x="8.5" y="4.75" width="2.5" height="2.5" fill="#4ade80" />
-      <rect x="1" y="8.5" width="2.5" height="2.5" fill="#15803d" />
-      <rect x="4.75" y="8.5" width="2.5" height="2.5" fill="#16a34a" />
-    </svg>
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-[#f5f5f7]">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+        <rect
+          x="2.5"
+          y="2.5"
+          width="15"
+          height="15"
+          rx="3.5"
+          fill="none"
+          className="stroke-white/30 dark:stroke-black/25"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M6.5 13.5L13.5 6.5"
+          className="stroke-white dark:stroke-[#1d1d1f]"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <circle cx="7" cy="7" r="1.75" className="fill-[#0a84ff] dark:fill-[#0071e3]" />
+        <circle cx="13" cy="13" r="1.2" className="fill-white/85 dark:fill-[#1d1d1f]/80" />
+      </svg>
+    </span>
   );
 }
 
@@ -61,27 +75,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Minimal Apple Top Utility Bar: domain | updated status | nav + lang + theme */}
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80">
         <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 font-mono text-[15px] font-medium tracking-tight transition hover:opacity-75"
+              className="group flex shrink-0 items-center gap-2 transition hover:opacity-80"
             >
-              <PixelMark />
-              <span>
+              <AgentMark />
+              <span className="text-[15px] font-semibold tracking-[-0.02em] tabular-nums">
                 <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">{SITE.domainName}</span>
-                <span className="text-[#16a34a] dark:text-[#22c55e]">{SITE.domainTld}</span>
+                <span className="font-medium text-[#0071e3] dark:text-[#0a84ff]">{SITE.domainTld}</span>
               </span>
             </Link>
-
-            <span className="hidden h-3.5 w-px bg-black/[0.14] sm:inline-block dark:bg-white/[0.16]" />
 
             <Link
               href="/benchmarks"
               title={`${displayName} · ${memoryBudgetLabel}`}
-              className="hidden items-center gap-1.5 font-mono text-xs text-[#86868b] transition hover:text-[#1d1d1f] sm:inline-flex dark:hover:text-[#f5f5f7]"
+              className="hidden items-center rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-[#6e6e73] transition hover:bg-black/[0.08] hover:text-[#1d1d1f] sm:inline-flex dark:bg-white/[0.08] dark:text-[#a1a1a6] dark:hover:bg-white/[0.14] dark:hover:text-[#f5f5f7]"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-              <span>updated {SNAPSHOT_GENERATED_AT}</span>
+              {lang === "zh" ? `快照 ${SNAPSHOT_GENERATED_AT}` : `Sync ${SNAPSHOT_GENERATED_AT}`}
             </Link>
           </div>
 
