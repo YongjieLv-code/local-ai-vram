@@ -147,10 +147,10 @@ export function HomeView() {
             </p>
           </div>
           <Link
-            href="/devices"
+            href="/compare"
             className="text-[13px] font-medium text-[#0071e3] hover:underline dark:text-[#0a84ff]"
           >
-            全部硬件 →
+            硬件横向对比 →
           </Link>
         </div>
 

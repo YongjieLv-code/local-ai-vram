@@ -15,12 +15,11 @@ export const SITE = {
   ] as const,
 } as const;
 
-export type NavTabValue = "home" | "benchmarks" | "models" | "devices" | "compare";
+export type NavTabValue = "home" | "benchmarks" | "models" | "compare";
 
 export const NAV_ITEMS: readonly { value: NavTabValue; label: string; href: string }[] = [
   { value: "home", label: "推荐", href: "/" },
   { value: "benchmarks", label: "跑分", href: "/benchmarks" },
   { value: "models", label: "模型", href: "/models" },
-  { value: "devices", label: "硬件", href: "/devices" },
   { value: "compare", label: "对比", href: "/compare" },
 ] as const;

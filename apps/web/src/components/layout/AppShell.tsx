@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
-  Cpu,
   GitCompareArrows,
   Layers,
   Moon,
@@ -19,7 +18,6 @@ import { NAV_ITEMS, SITE, type NavTabValue } from "@/config/site";
 function resolveNavTab(pathname: string): NavTabValue {
   if (pathname.startsWith("/benchmarks") || pathname.startsWith("/tier")) return "benchmarks";
   if (pathname.startsWith("/models") || pathname.startsWith("/model/")) return "models";
-  if (pathname.startsWith("/devices") || pathname.startsWith("/device/") || pathname.startsWith("/vram/")) return "devices";
   if (pathname.startsWith("/compare")) return "compare";
   return "home";
 }
@@ -36,7 +34,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       { value: "home", label: "推荐", icon: <Sparkles className="h-[19px] w-[19px]" /> },
       { value: "benchmarks", label: "跑分", icon: <BarChart3 className="h-[19px] w-[19px]" /> },
       { value: "models", label: "模型", icon: <Layers className="h-[19px] w-[19px]" /> },
-      { value: "devices", label: "硬件", icon: <Cpu className="h-[19px] w-[19px]" /> },
       { value: "compare", label: "对比", icon: <GitCompareArrows className="h-[19px] w-[19px]" /> },
     ],
     [],
