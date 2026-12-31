@@ -20,28 +20,48 @@ import { NAV_LABELS } from "@/lib/i18n";
 
 function AgentMark() {
   return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#1d1d1f] shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-[#f5f5f7]">
-      <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
-        <rect
-          x="2.5"
-          y="2.5"
-          width="15"
-          height="15"
-          rx="3.5"
-          fill="none"
-          className="stroke-white/30 dark:stroke-black/25"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M6.5 13.5L13.5 6.5"
-          className="stroke-white dark:stroke-[#1d1d1f]"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <circle cx="7" cy="7" r="1.75" className="fill-[#0a84ff] dark:fill-[#0071e3]" />
-        <circle cx="13" cy="13" r="1.2" className="fill-white/85 dark:fill-[#1d1d1f]/80" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 32 32" className="h-[26px] w-[26px] shrink-0" aria-hidden="true">
+      <defs>
+        <linearGradient id="tri-gpt-ring" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10b981" />
+          <stop offset="52%" stopColor="#0ea5e9" />
+          <stop offset="100%" stopColor="#6366f1" />
+        </linearGradient>
+        <linearGradient id="tri-claude-rays" x1="9" y1="9" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#d97757" />
+        </linearGradient>
+        <linearGradient id="tri-gemini-star" x1="16" y1="7" x2="16" y2="25" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="55%" stopColor="#0071e3" />
+          <stop offset="100%" stopColor="#6366f1" />
+        </linearGradient>
+      </defs>
+
+      {/* GPT-inspired 6-fold interlocking blossom ring (cleanly clears inner star) */}
+      <g fill="none" stroke="url(#tri-gpt-ring)" strokeWidth="1.75" strokeLinecap="round" opacity="0.9">
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" />
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(60 16 16)" />
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(120 16 16)" />
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(180 16 16)" />
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(240 16 16)" />
+        <path d="M 13.8 2.8 C 19.2 1.2, 26.8 4.4, 28.4 10.4 C 29.2 13.4, 27.6 15.8, 25.6 16.2" transform="rotate(300 16 16)" />
+      </g>
+
+      {/* Claude-inspired warm diagonal sunburst rays */}
+      <g stroke="url(#tri-claude-rays)" strokeWidth="2" strokeLinecap="round">
+        <line x1="18.7" y1="13.3" x2="21.2" y2="10.8" />
+        <line x1="13.3" y1="13.3" x2="10.8" y2="10.8" />
+        <line x1="13.3" y1="18.7" x2="10.8" y2="21.2" />
+        <line x1="18.7" y1="18.7" x2="21.2" y2="21.2" />
+      </g>
+
+      {/* Gemini-inspired 4-point astroid star */}
+      <path
+        d="M 16 7.8 C 16 12.9 19.1 16 24.2 16 C 19.1 16 16 19.1 16 24.2 C 16 19.1 12.9 16 7.8 16 C 12.9 16 16 12.9 16 7.8 Z"
+        fill="url(#tri-gemini-star)"
+      />
+    </svg>
   );
 }
 
