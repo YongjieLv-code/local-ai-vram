@@ -13,7 +13,7 @@ import {
   type AIModel,
 } from "@vramlens/models";
 import { GRADES, evaluateModelComplete } from "@vramlens/compatibility";
-import { GlassActionButton, GlassTabs } from "@/components/liquid-glass";
+import { GlassActionButton, GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { HardwareBanner } from "@/components/shared/HardwareBanner";
 import { useHardware } from "@/components/providers/HardwareProvider";
@@ -116,15 +116,6 @@ export function ModelDetailView({ model }: { model: AIModel }) {
           <ArrowLeft className="h-3.5 w-3.5" />
           {zh ? "返回模型库" : "Back to Models"}
         </Link>
-        <a
-          href={model.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[#6e6e73] transition hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-white"
-        >
-          {zh ? "官方仓库" : "Official Repo"}
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
       </div>
 
       <section className="space-y-3">
@@ -156,9 +147,23 @@ export function ModelDetailView({ model }: { model: AIModel }) {
           )}
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
-          {model.name}
-        </h1>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] sm:text-4xl dark:text-[#f5f5f7]">
+            {model.name}
+          </h1>
+
+          <GlassButton
+            asChild
+            size="md"
+            material="tinted"
+            className="self-start bg-[#0071e3] text-white sm:self-auto dark:bg-[#0a84ff]"
+            icon={<ExternalLink className="h-4 w-4" />}
+          >
+            <a href={model.url} target="_blank" rel="noopener noreferrer">
+              {zh ? "访问官方仓库" : "Official Repository"}
+            </a>
+          </GlassButton>
+        </div>
         <p className="max-w-3xl text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#a1a1a6]">
           {getModelSummary(model, lang)}
         </p>
