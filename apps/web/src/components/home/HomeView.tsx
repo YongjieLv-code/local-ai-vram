@@ -39,12 +39,13 @@ export function HomeView() {
 
   return (
     <div className="space-y-14">
-      {/* Pure Apple Hero (No brand name, no gradient text, crisp typography) */}
-      <section className="space-y-3 text-center">
-        <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-[#1d1d1f] sm:text-5xl dark:text-[#f5f5f7]">
-          你的设备，适合跑哪些本地模型？
+      {/* Pure Apple Hero (No orphan character wrapping on any viewport) */}
+      <section className="space-y-3.5 text-center">
+        <h1 className="mx-auto max-w-4xl text-balance text-3xl font-semibold leading-[1.2] tracking-tight text-[#1d1d1f] sm:text-[42px] dark:text-[#f5f5f7]">
+          <span className="inline-block">你的设备，</span>
+          <span className="inline-block">适合跑哪些本地模型？</span>
         </h1>
-        <p className="mx-auto max-w-xl text-base leading-relaxed text-[#6e6e73] sm:text-lg dark:text-[#a1a1a6]">
+        <p className="mx-auto max-w-2xl text-balance text-[15px] leading-relaxed text-[#6e6e73] sm:text-[17px] dark:text-[#a1a1a6]">
           自动识别显卡与 Mac 内存，结合公开测评跑分，即时测算量化显存、上下文开销与生成速度。
         </p>
       </section>

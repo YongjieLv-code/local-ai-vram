@@ -14,6 +14,20 @@ import {
 import { GlassTabBar, type GlassTabBarItem } from "@/components/liquid-glass/glass-tab-bar";
 import { useHardware } from "@/components/providers/HardwareProvider";
 import { NAV_ITEMS, SITE, type NavTabValue } from "@/config/site";
+import { SNAPSHOT_GENERATED_AT } from "@/lib/leaderboards";
+
+function PixelMark() {
+  return (
+    <svg viewBox="0 0 12 12" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <rect x="1" y="1" width="2.5" height="2.5" fill="#22c55e" />
+      <rect x="1" y="4.75" width="2.5" height="2.5" fill="#16a34a" />
+      <rect x="4.75" y="4.75" width="2.5" height="2.5" fill="#22c55e" />
+      <rect x="8.5" y="4.75" width="2.5" height="2.5" fill="#4ade80" />
+      <rect x="1" y="8.5" width="2.5" height="2.5" fill="#15803d" />
+      <rect x="4.75" y="8.5" width="2.5" height="2.5" fill="#16a34a" />
+    </svg>
+  );
+}
 
 function resolveNavTab(pathname: string): NavTabValue {
   if (pathname.startsWith("/benchmarks") || pathname.startsWith("/tier")) return "benchmarks";
@@ -41,20 +55,38 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="apple-canvas relative min-h-screen">
-      {/* Minimal Apple Top Utility Bar (no brand name, no logo noise) */}
+      {/* Minimal Apple Top Utility Bar: domain | updated status */}
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80">
         <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-[13px] font-medium text-[#1d1d1f] transition hover:opacity-75 dark:text-[#f5f5f7]"
-          >
-            <span className="h-2 w-2 rounded-full bg-[#34c759]" />
-            <span className="max-w-[180px] truncate sm:max-w-xs">{displayName}</span>
-            <span className="text-[#86868b]">·</span>
-            <span className="tabular-nums text-[#86868b]">{memoryBudgetLabel}</span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2 font-mono text-[15px] font-medium tracking-tight transition hover:opacity-75"
+            >
+              <PixelMark />
+              <span>
+                <span className="text-[#1d1d1f] dark:text-[#f5f5f7]">{SITE.domainName}</span>
+                <span className="text-[#16a34a] dark:text-[#22c55e]">{SITE.domainTld}</span>
+              </span>
+            </Link>
+
+            <span className="hidden h-3.5 w-px bg-black/[0.14] sm:inline-block dark:bg-white/[0.16]" />
+
+            <Link
+              href="/benchmarks"
+              title={`当前硬件：${displayName} · ${memoryBudgetLabel}`}
+              className="hidden items-center gap-1.5 font-mono text-xs text-[#86868b] transition hover:text-[#1d1d1f] sm:inline-flex dark:hover:text-[#f5f5f7]"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
+              <span>updated {SNAPSHOT_GENERATED_AT}</span>
+            </Link>
+          </div>
 
           <div className="flex items-center gap-4">
+            <span className="hidden max-w-[200px] truncate text-xs tabular-nums text-[#86868b] md:inline-block">
+              {displayName} · {memoryBudgetLabel}
+            </span>
+
             <nav className="hidden items-center gap-5 text-[13px] text-[#6e6e73] sm:flex dark:text-[#a1a1a6]">
               {NAV_ITEMS.map((item) => {
                 const active = activeTab === item.value;
